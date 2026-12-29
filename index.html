@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Blocks this page from contacting any other site, so scans can't be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3640">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scanner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Pocket scanner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0d3640;--deep:#082730;--line:#2b5a65;--ink:#f6f4ee;--soft:#b5cdd2;--paper:#fff;--hot:#ff6f52;--hotink:#2b0b03}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 ui-rounded,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.01em;text-wrap:balance}h2{font-size:20px;line-height:1.2}
+button,.btn,input,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:0;border-radius:12px;background:transparent;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.hot{background:var(--hot);color:var(--hotink);font-weight:700}
+.quiet{background:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.view{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{padding:20px 20px max(20px,env(safe-area-inset-bottom));gap:18px;overflow:auto}
+#home .art{flex:1 1 300px;min-height:200px;max-height:460px;width:100%}
+#home p{color:var(--soft);max-width:44ch}
+#home .go{display:grid;gap:10px}#home .go .btn{min-height:56px;font-size:18px}
+#home .priv{font-size:14px}
+.beam{animation:beam 5s ease-in-out infinite alternate}
+@keyframes beam{from{transform:translateX(-58px)}to{transform:translateX(58px)}}
+</style>
+<main class="view" id="home">
+  <svg class="art" viewBox="0 0 360 320" role="img" aria-label="A shadowy photo of a page becoming a clean white scan">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c7a4"/><stop offset="1" stop-color="#9c835f"/></linearGradient>
+      <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ff6f52" stop-opacity="0"/><stop offset="1" stop-color="#ff6f52" stop-opacity=".55"/></linearGradient>
+      <clipPath id="c1"><rect x="70" y="10" width="110" height="300"/></clipPath><clipPath id="c2"><rect x="180" y="10" width="110" height="300"/></clipPath>
+      <g id="txt"><rect x="94" y="42" width="92" height="13"/><rect x="94" y="78" width="172" height="6"/><rect x="94" y="94" width="160" height="6"/><rect x="94" y="110" width="168" height="6"/><rect x="94" y="126" width="118" height="6"/><rect x="94" y="156" width="172" height="6"/><rect x="94" y="172" width="150" height="6"/><rect x="94" y="188" width="166" height="6"/><path d="M196 258c10-26 18-26 14-6s8 10 14-4 10 2 8 8 14 2 28-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g>
+    </defs>
+    <path d="M0 40h360v240H0z" fill="#082730"/>
+    <g clip-path="url(#c1)"><rect x="72" y="14" width="216" height="292" rx="3" fill="url(#g1)"/><path d="M60 310 60 190Q140 170 190 90V310z" fill="#5d4a35" opacity=".45"/><use href="#txt" fill="#4d4031" color="#4d4031" opacity=".85"/></g>
+    <g clip-path="url(#c2)"><rect x="72" y="14" width="216" height="292" rx="3" fill="#fff"/><use href="#txt" fill="#14272c" color="#1d4fd0"/></g>
+    <g class="beam"><rect x="134" y="4" width="46" height="312" fill="url(#g2)"/><rect x="178" y="0" width="4" height="320" rx="2" fill="#ff6f52"/></g>
+  </svg>
+  <h1>Scan paper with your phone</h1>
+  <p>Take a photo of each page. It gets straightened and cleaned up so it looks like it came off a scanner.</p>
+  <div class="go">
+    <label class="btn hot"><svg class="i"><use href="#i-cam"/></svg>Take a photo<input class="sr" type="file" id="cam1" accept="image/*" capture="environment"></label>
+    <label class="btn quiet"><svg class="i"><use href="#i-pic"/></svg>Choose from photos<input class="sr" type="file" id="lib1" accept="image/*" multiple></label>
+  </div>
+  <p class="priv">Pages are processed on this device and never uploaded.</p>
+</main>
+
+<style>
+#edit header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 16px;gap:8px}
+#stage{flex:1;min-height:0;background:var(--deep);position:relative;display:grid;place-items:center;padding:14px}
+#stage img{max-width:100%;max-height:100%;position:absolute;inset:14px;margin:auto;width:auto;height:auto;max-width:calc(100% - 28px);max-height:calc(100% - 28px);background:#fff}
+#looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 12px 4px}
+#looks button{padding:0 4px;font-size:15px;color:var(--soft)}
+#looks [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
+#dial{display:flex;align-items:center;gap:12px;padding:0 18px;font-size:14px;color:var(--soft);min-height:44px}
+input[type=range]{flex:1;accent-color:var(--hot);height:44px}
+#tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 8px}
+#tools button{flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;min-height:54px}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:8px 14px;align-items:center}
+#strip button,#strip .btn{flex:none;width:52px;height:68px;padding:0;border-radius:6px;position:relative;background:var(--line);overflow:hidden}
+#strip img{width:100%;height:100%;object-fit:cover}
+#strip [aria-current=true]{box-shadow:0 0 0 3px var(--hot)}
+#strip span{position:absolute;right:0;bottom:0;background:var(--deep);font-size:13px;line-height:1;padding:3px 5px;border-top-left-radius:6px}
+#bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 14px max(14px,env(safe-area-inset-bottom))}
+#bar .btn,#bar button{min-height:52px}
+</style>
+<main class="view" id="edit" hidden>
+  <header><h2 id="count"></h2><button id="clear">Clear all</button></header>
+  <div id="stage"><img id="big" alt="Cleaned-up scan of the selected page"></div>
+  <div id="looks" role="group" aria-label="Look">
+    <button data-m="scan">Scan</button><button data-m="grey">Grey</button><button data-m="bw">B&amp;W</button><button data-m="photo">Photo</button>
+  </div>
+  <label id="dial"><span id="diallabel">Clean-up</span><input type="range" id="str" min="0" max="100" value="50"></label>
+  <div id="tools">
+    <button id="crop"><svg class="i"><use href="#i-crop"/></svg>Crop</button>
+    <button id="turn"><svg class="i"><use href="#i-turn"/></svg>Rotate</button>
+    <button id="left"><svg class="i"><use href="#i-left"/></svg>Earlier</button>
+    <button id="right"><svg class="i"><use href="#i-right"/></svg>Later</button>
+    <button id="del"><svg class="i"><use href="#i-bin"/></svg>Delete</button>
+  </div>
+  <div id="strip"></div>
+  <div id="bar">
+    <label class="btn quiet"><svg class="i"><use href="#i-cam"/></svg>Next page<input class="sr" type="file" id="cam2" accept="image/*" capture="environment"></label>
+    <button class="hot" id="save">Save</button>
+  </div>
+</main>
+
+<style>
+#cropper{position:fixed;inset:0;background:var(--deep);z-index:5}
+#cropper .view{padding:12px 14px max(14px,env(safe-area-inset-bottom));gap:12px}
+#area{flex:1;min-height:0;position:relative;touch-action:none}
+#area canvas,#area svg{position:absolute;touch-action:none}
+#area polygon{fill:#ff6f5222;stroke:var(--hot);stroke-width:2.5}
+#area circle{fill:#ff6f5255;stroke:#fff;stroke-width:3;cursor:grab}
+#area circle:focus{outline:none;fill:var(--hot)}
+#loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff;pointer-events:none;top:0;background:#000}
+#cropper .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sheet{border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;padding:20px 18px max(20px,env(safe-area-inset-bottom))}
+#sheet::backdrop{background:#041217cc}
+#sheet form{display:grid;gap:14px}
+#sheet label.f{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+#sheet input[type=text]{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--deep);padding:0 14px;font-size:17px;color:var(--ink);width:100%}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--deep);border-radius:12px;padding:4px;border:0;margin:0}
+.seg label{position:relative;min-height:44px;display:grid;place-items:center;border-radius:9px;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--deep);font-weight:700}
+.seg label:has(:focus-visible){outline:3px solid #fff}
+#busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:12px;background:#082730d9}
+#busy i{width:120px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--hot),transparent);background-size:60% 100%;background-repeat:no-repeat;animation:go 1.1s linear infinite}
+@keyframes go{from{background-position:-150% 0}to{background-position:250% 0}}
+#toast{position:fixed;z-index:8;left:14px;right:14px;top:14px;margin:auto;max-width:520px;background:var(--ink);color:var(--deep);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+#toast button{font-weight:700;color:#a72c12}
+</style>
+<section id="cropper" hidden aria-label="Adjust corners"><div class="view">
+  <h2 id="crophint">Drag corners to the page edges</h2>
+  <div id="area"><canvas id="cv"></canvas><svg id="ov"><polygon/></svg><canvas id="loupe" width="240" height="240" hidden></canvas></div>
+  <div class="row"><button class="quiet" id="cfull">Full photo</button><button class="quiet" id="cauto">Find edges</button><button class="hot" id="cok">Done</button></div>
+  <button id="ccancel">Cancel</button>
+</div></section>
+
+<dialog id="sheet" aria-labelledby="sh"><form method="dialog">
+  <h2 id="sh">Save scan</h2>
+  <label class="f">File name<input type="text" id="name" autocomplete="off" maxlength="80"></label>
+  <fieldset class="seg" id="fmt" aria-label="Format"><label><input class="sr" type="radio" name="fmt" value="pdf" checked>PDF</label><label><input class="sr" type="radio" name="fmt" value="jpg">JPEG</label><label><input class="sr" type="radio" name="fmt" value="png">PNG</label></fieldset>
+  <fieldset class="seg" id="size" aria-label="Page size"><label><input class="sr" type="radio" name="size" value="a4" checked>A4 pages</label><label><input class="sr" type="radio" name="size" value="fit">Match scan shape</label></fieldset>
+  <fieldset class="seg" id="pack" aria-label="Which pages" hidden><label><input class="sr" type="radio" name="pack" value="one" checked>This page</label><label><input class="sr" type="radio" name="pack" value="all">All pages (zip)</label></fieldset>
+  <button type="button" class="hot" id="dosave">Save file</button>
+  <button type="button" id="nosave">Cancel</button>
+</form></dialog>
+
+<div id="busy" role="status" hidden><i></i><span id="busyt"></span></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<svg hidden><defs>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-pic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+<symbol id="i-turn" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+</defs></svg>
+
+<script src="imaging.js"></script>
+<script src="scanic.js" defer></script>
+<script src="model.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
